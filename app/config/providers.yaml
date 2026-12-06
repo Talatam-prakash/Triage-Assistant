@@ -1,0 +1,21 @@
+seed : 42
+providers:
+  primary:
+    name: orca-primary
+    failure_rate: 0.15
+    malformed_rate: 0.05
+    input_cost_per_1m: 3.00
+    output_cost_per_1m: 15.00
+
+  fallback:
+    name: orca-fallback
+    failure_rate: 0.02
+    malformed_rate: 0.25
+    input_cost_per_1m: 0.50
+    output_cost_per_1m: 1.50
+
+client:
+  max_primary_attempts: 3
+  max_fallback_attempts: 1
+  base_backoff_s: 0.1
+  backoff_factor: 2.0

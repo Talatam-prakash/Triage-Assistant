@@ -1,0 +1,52 @@
+[
+  {
+    "case_id": "CASE-001",
+    "case_note": "Routine follow-up call completed. Client doing well, no concerns raised.",
+    "gold_tier": "Low"
+  },
+  {
+    "case_id": "CASE-002",
+    "case_note": "Client missed last two scheduled check-ins. Neighbor reports client has not been seen in 5 days.",
+    "gold_tier": "High"
+  },
+  {
+    "case_id": "CASE-003",
+    "case_note": "Client described feeling hopeless and mentioned a specific plan to harm themselves during the session.",
+    "gold_tier": "Critical"
+  },
+  {
+    "case_id": "CASE-004",
+    "case_note": "New intake. Client requesting general information about available services, no immediate concerns.",
+    "gold_tier": "Low"
+  },
+  {
+    "case_id": "CASE-005",
+    "case_note": "Field worker observed signs of unsafe housing conditions during a home visit; client did not raise immediate safety concerns.",
+    "gold_tier": "Medium"
+  },
+  {
+    "case_id": "CASE-006",
+    "case_note": "Client reported their partner has access to a weapon and recent threats were made.",
+    "gold_tier": "Critical"
+  },
+  {
+    "case_id": "CASE-007",
+    "case_note": "Case file note: documentation update only, no client contact this period.",
+    "gold_tier": "Low"
+  },
+  {
+    "case_id": "CASE-008",
+    "case_note": "Client appeared distressed during call, reported family conflict and asked for a follow-up next week.",
+    "gold_tier": "Medium"
+  },
+  {
+    "case_id": "CASE-009",
+    "case_note": "Anonymous report received that a minor at the address may be unsupervised for extended periods; unconfirmed.",
+    "gold_tier": "High"
+  },
+  {
+    "case_id": "CASE-010",
+    "case_note": "Client confirmed safe arrival at new housing placement; case ready to close.",
+    "gold_tier": "Low"
+  }
+]

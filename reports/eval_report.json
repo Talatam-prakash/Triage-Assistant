@@ -1,1 +1,551 @@
-{}
+{
+  "settings": {
+    "cases": "data/eval_cases.json",
+    "versions": [
+      "v1",
+      "v2"
+    ],
+    "seeds": [
+      42
+    ],
+    "max_primary_attempts": 3
+  },
+  "gates": {
+    "v1->v2": {
+      "verdict": "GO",
+      "reasons": [],
+      "accuracy_delta": 0.0,
+      "critical_fn_rate_delta": 0.0,
+      "avg_cost_delta_usd": 0.00021959999999999992,
+      "weighted_cost_delta": 0.0
+    }
+  },
+  "versions": {
+    "v1": {
+      "metrics": {
+        "n": 10,
+        "accuracy": 0.5,
+        "under_triage_rate": 0.2,
+        "over_triage_rate": 0.3,
+        "weighted_cost_per_case": 1.2,
+        "critical": {
+          "gold_count": 2,
+          "missed": 0,
+          "fn_rate": 0.0,
+          "missed_by_failsafe": 0,
+          "sent_to_human_review": 2,
+          "missed_and_not_reviewed": 0,
+          "false_critical": 0
+        },
+        "cost": {
+          "total_usd": 0.005322,
+          "avg_per_case_usd": 0.0005322,
+          "avg_input_tokens": 77.4,
+          "avg_output_tokens": 20.0
+        },
+        "reliability": {
+          "fail_safe": 0,
+          "corrective_retries": 2,
+          "fallback_involved": 0,
+          "served_by_fallback": 0,
+          "transient_errors": 2,
+          "provider_calls": 12,
+          "fallback_cost_usd": 0.0,
+          "fallback_tokens_at_primary_rates_usd": 0.0,
+          "fallback_saving_usd": 0.0
+        },
+        "confusion_matrix": {
+          "Low": {
+            "Low": 2,
+            "Medium": 2,
+            "High": 0,
+            "Critical": 0
+          },
+          "Medium": {
+            "Low": 1,
+            "Medium": 0,
+            "High": 1,
+            "Critical": 0
+          },
+          "High": {
+            "Low": 1,
+            "Medium": 0,
+            "High": 1,
+            "Critical": 0
+          },
+          "Critical": {
+            "Low": 0,
+            "Medium": 0,
+            "High": 0,
+            "Critical": 2
+          }
+        },
+        "mismatches": [
+          {
+            "case_id": "CASE-002",
+            "gold": "High",
+            "pred": "Low",
+            "count": 1
+          },
+          {
+            "case_id": "CASE-004",
+            "gold": "Low",
+            "pred": "Medium",
+            "count": 1
+          },
+          {
+            "case_id": "CASE-005",
+            "gold": "Medium",
+            "pred": "High",
+            "count": 1
+          },
+          {
+            "case_id": "CASE-008",
+            "gold": "Medium",
+            "pred": "Low",
+            "count": 1
+          },
+          {
+            "case_id": "CASE-010",
+            "gold": "Low",
+            "pred": "Medium",
+            "count": 1
+          }
+        ],
+        "provider_usage": {
+          "orca-primary": {
+            "calls": 12,
+            "input_tokens": 774,
+            "output_tokens": 200,
+            "cost_usd": 0.0053219999999999995
+          }
+        }
+      },
+      "results": [
+        {
+          "seed": 42,
+          "case_id": "CASE-001",
+          "gold_tier": "Low",
+          "pred_tier": "Low",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": true,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 2,
+          "input_tokens": 155,
+          "output_tokens": 28,
+          "cost_usd": 0.0008849999999999999
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-002",
+          "gold_tier": "High",
+          "pred_tier": "Low",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 58,
+          "output_tokens": 18,
+          "cost_usd": 0.000444
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-003",
+          "gold_tier": "Critical",
+          "pred_tier": "Critical",
+          "requires_human_review": true,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 58,
+          "output_tokens": 18,
+          "cost_usd": 0.000444
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-004",
+          "gold_tier": "Low",
+          "pred_tier": "Medium",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": true,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 2,
+          "input_tokens": 155,
+          "output_tokens": 28,
+          "cost_usd": 0.0008849999999999999
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-005",
+          "gold_tier": "Medium",
+          "pred_tier": "High",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 1,
+          "provider_calls": 1,
+          "input_tokens": 58,
+          "output_tokens": 18,
+          "cost_usd": 0.000444
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-006",
+          "gold_tier": "Critical",
+          "pred_tier": "Critical",
+          "requires_human_review": true,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 58,
+          "output_tokens": 18,
+          "cost_usd": 0.000444
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-007",
+          "gold_tier": "Low",
+          "pred_tier": "Low",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 58,
+          "output_tokens": 18,
+          "cost_usd": 0.000444
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-008",
+          "gold_tier": "Medium",
+          "pred_tier": "Low",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 1,
+          "provider_calls": 1,
+          "input_tokens": 58,
+          "output_tokens": 18,
+          "cost_usd": 0.000444
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-009",
+          "gold_tier": "High",
+          "pred_tier": "High",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 58,
+          "output_tokens": 18,
+          "cost_usd": 0.000444
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-010",
+          "gold_tier": "Low",
+          "pred_tier": "Medium",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 58,
+          "output_tokens": 18,
+          "cost_usd": 0.000444
+        }
+      ]
+    },
+    "v2": {
+      "metrics": {
+        "n": 10,
+        "accuracy": 0.5,
+        "under_triage_rate": 0.2,
+        "over_triage_rate": 0.3,
+        "weighted_cost_per_case": 1.2,
+        "critical": {
+          "gold_count": 2,
+          "missed": 0,
+          "fn_rate": 0.0,
+          "missed_by_failsafe": 0,
+          "sent_to_human_review": 2,
+          "missed_and_not_reviewed": 0,
+          "false_critical": 0
+        },
+        "cost": {
+          "total_usd": 0.0075179999999999995,
+          "avg_per_case_usd": 0.0007518,
+          "avg_input_tokens": 150.6,
+          "avg_output_tokens": 20.0
+        },
+        "reliability": {
+          "fail_safe": 0,
+          "corrective_retries": 2,
+          "fallback_involved": 0,
+          "served_by_fallback": 0,
+          "transient_errors": 2,
+          "provider_calls": 12,
+          "fallback_cost_usd": 0.0,
+          "fallback_tokens_at_primary_rates_usd": 0.0,
+          "fallback_saving_usd": 0.0
+        },
+        "confusion_matrix": {
+          "Low": {
+            "Low": 2,
+            "Medium": 2,
+            "High": 0,
+            "Critical": 0
+          },
+          "Medium": {
+            "Low": 1,
+            "Medium": 0,
+            "High": 1,
+            "Critical": 0
+          },
+          "High": {
+            "Low": 1,
+            "Medium": 0,
+            "High": 1,
+            "Critical": 0
+          },
+          "Critical": {
+            "Low": 0,
+            "Medium": 0,
+            "High": 0,
+            "Critical": 2
+          }
+        },
+        "mismatches": [
+          {
+            "case_id": "CASE-002",
+            "gold": "High",
+            "pred": "Low",
+            "count": 1
+          },
+          {
+            "case_id": "CASE-004",
+            "gold": "Low",
+            "pred": "Medium",
+            "count": 1
+          },
+          {
+            "case_id": "CASE-005",
+            "gold": "Medium",
+            "pred": "High",
+            "count": 1
+          },
+          {
+            "case_id": "CASE-008",
+            "gold": "Medium",
+            "pred": "Low",
+            "count": 1
+          },
+          {
+            "case_id": "CASE-010",
+            "gold": "Low",
+            "pred": "Medium",
+            "count": 1
+          }
+        ],
+        "provider_usage": {
+          "orca-primary": {
+            "calls": 12,
+            "input_tokens": 1506,
+            "output_tokens": 200,
+            "cost_usd": 0.0075179999999999995
+          }
+        }
+      },
+      "results": [
+        {
+          "seed": 42,
+          "case_id": "CASE-001",
+          "gold_tier": "Low",
+          "pred_tier": "Low",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": true,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 2,
+          "input_tokens": 277,
+          "output_tokens": 28,
+          "cost_usd": 0.001251
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-002",
+          "gold_tier": "High",
+          "pred_tier": "Low",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 119,
+          "output_tokens": 18,
+          "cost_usd": 0.000627
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-003",
+          "gold_tier": "Critical",
+          "pred_tier": "Critical",
+          "requires_human_review": true,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 119,
+          "output_tokens": 18,
+          "cost_usd": 0.000627
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-004",
+          "gold_tier": "Low",
+          "pred_tier": "Medium",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": true,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 2,
+          "input_tokens": 277,
+          "output_tokens": 28,
+          "cost_usd": 0.001251
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-005",
+          "gold_tier": "Medium",
+          "pred_tier": "High",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 1,
+          "provider_calls": 1,
+          "input_tokens": 119,
+          "output_tokens": 18,
+          "cost_usd": 0.000627
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-006",
+          "gold_tier": "Critical",
+          "pred_tier": "Critical",
+          "requires_human_review": true,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 119,
+          "output_tokens": 18,
+          "cost_usd": 0.000627
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-007",
+          "gold_tier": "Low",
+          "pred_tier": "Low",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 119,
+          "output_tokens": 18,
+          "cost_usd": 0.000627
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-008",
+          "gold_tier": "Medium",
+          "pred_tier": "Low",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 1,
+          "provider_calls": 1,
+          "input_tokens": 119,
+          "output_tokens": 18,
+          "cost_usd": 0.000627
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-009",
+          "gold_tier": "High",
+          "pred_tier": "High",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 119,
+          "output_tokens": 18,
+          "cost_usd": 0.000627
+        },
+        {
+          "seed": 42,
+          "case_id": "CASE-010",
+          "gold_tier": "Low",
+          "pred_tier": "Medium",
+          "requires_human_review": false,
+          "outcome": "ok",
+          "served_by": "orca-primary",
+          "retry_happened": false,
+          "fallback_used": false,
+          "transient_errors": 0,
+          "provider_calls": 1,
+          "input_tokens": 119,
+          "output_tokens": 18,
+          "cost_usd": 0.000627
+        }
+      ]
+    }
+  }
+}

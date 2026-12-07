@@ -18,7 +18,7 @@ def build_corrective_prompt(base_prompt: str, previous_raw: str, problems: list[
     bullets = "\n".join(f"- {p}" for p in problems)
     return (
         f"{base_prompt}\n\n"
-        "Your previous reply was rejected by the validator.\n"
+        "Your previous response was rejected by the validator.\n"
         f"Previous reply:\n{previous_raw}\n"
         f"Problems found:\n{bullets}\n"
         "Reply again with ONLY the corrected JSON object and no other text."

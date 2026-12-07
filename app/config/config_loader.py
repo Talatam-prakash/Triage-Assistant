@@ -7,7 +7,7 @@ DEFAULT_CONFIG_PATH = Path(__file__).with_name("providers.yaml")
 _PROVIDER_KEYS = {"name", "failure_rate", "malformed_rate",
                   "input_cost_per_1m", "output_cost_per_1m"}
 
-
+# load the config and validate it at import time, so that the app fails fast if the config is bad
 def load_config(path: str | Path | None = None) -> dict:
     """Load and validate the YAML config. Raises ValueError on bad config."""
     path = Path(path) if path else DEFAULT_CONFIG_PATH
@@ -16,7 +16,7 @@ def load_config(path: str | Path | None = None) -> dict:
     _validate(config)
     return config
 
-
+# validate the config and raise ValueError if it's bad.
 def _validate(config: dict) -> None:
     if not isinstance(config, dict) or "providers" not in config:
         raise ValueError("config must contain a 'providers' section")

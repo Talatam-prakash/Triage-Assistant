@@ -15,7 +15,8 @@ ALLOWED_FLAGS = frozenset({
     # added by our own code, never by the model:
     "guardrail_flagged",     # disallowed language found in the steps
     "triage_failed",     
-    "served_by_fallback" ,   # fail-safe record
+    "served_by_fallback" ,
+       "safety_net_escalated",   # fail-safe record
 })
 
 

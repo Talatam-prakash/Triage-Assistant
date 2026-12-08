@@ -1,0 +1,60 @@
+ORCA eval | cases=10 seeds=[42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141] runs/version=1000 max_primary_attempts=1
+==============================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================
+metric                                                    v1                    v2
+----------------------------------------------------------------------------------
+Tier agreement (accuracy)                              50.0%                 70.0%
+Under-triage rate (too low)                            20.0%                  0.0%
+Over-triage rate (too high)                            30.0%                 30.0%
+CRITICAL false-negative rate                    0.0% (0/200)          0.0% (0/200)
+  of which fail-safe                                       0                     0
+  missed AND not sent to review                            0                     0
+Gold-Critical sent to human review                   200/200               200/200
+False Critical (over-escalation)                           0                     0
+Weighted asymmetric cost / case                         1.20                  0.30
+Avg cost / case (USD)                              $0.000424             $0.000599
+Avg tokens in / out per case                     66.3 / 18.8          132.5 / 18.8
+Total cost (USD)                                   $0.423908             $0.598521
+Fail-safe results                                          2                     2
+Corrective retries                                        82                    82
+Transient errors (LLMError)                              161                   161
+Fallback involved (any attempt)                          151                   151
+Final result served by fallback                          117                   117
+Fallback cost (USD)                                $0.008507             $0.013295
+  same tokens at primary rates                     $0.066078             $0.094809
+  saving from using fallback                       $0.057571             $0.081514
+
+--- v1: confusion matrix (rows = gold, cols = predicted) ---
+                 Low    Medium      High  Critical
+Low              200       198         2         0
+Medium           100         0       100         0
+High             100         0       100         0
+Critical           0         0         0       200
+--- v1: disagreements ---
+  CASE-002: gold High -> predicted Low  (x100)
+  CASE-004: gold Low -> predicted High  (x1)
+  CASE-004: gold Low -> predicted Medium  (x99)
+  CASE-005: gold Medium -> predicted High  (x100)
+  CASE-008: gold Medium -> predicted Low  (x100)
+  CASE-010: gold Low -> predicted High  (x1)
+  CASE-010: gold Low -> predicted Medium  (x99)
+
+--- v2: confusion matrix (rows = gold, cols = predicted) ---
+                 Low    Medium      High  Critical
+Low              200       198         2         0
+Medium             0       100       100         0
+High               0         0       200         0
+Critical           0         0         0       200
+--- v2: disagreements ---
+  CASE-004: gold Low -> predicted High  (x1)
+  CASE-004: gold Low -> predicted Medium  (x99)
+  CASE-005: gold Medium -> predicted High  (x100)
+  CASE-010: gold Low -> predicted High  (x1)
+  CASE-010: gold Low -> predicted Medium  (x99)
+
+=== REGRESSION GATE v1->v2: GO ===
+  accuracy change           : +20.0 points
+  Critical FN rate change   : +0.0 points
+  avg cost/case change      : $+0.000175
+  weighted cost/case change : -0.90
+
+report written to reports/eval_report.json

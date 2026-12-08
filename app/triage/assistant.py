@@ -5,6 +5,7 @@ from app.triage.guardrails import apply_guardrails
 from app.triage.schemas import (
     SchemaError, TriageRecord, fail_safe_record, validate_model_output)
 from app.utils.audit import AuditLog, AuditRecord
+from app.triage.safety_net import apply_v2_safety_net
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
 
@@ -94,6 +95,9 @@ class TriageAssistant:
             return self._fail(
                 audit, case_id,
                 f"invalid output after {self.max_corrective_retries + 1} model calls")
+        net_reasons = []
+        if self.prompt_version == "v2":
+            accepted, net_reasons = apply_v2_safety_net(case_note, accepted)
 
         # The model never supplies requires_human_review; code decides it.
         record = TriageRecord(
@@ -102,12 +106,12 @@ class TriageAssistant:
             recommended_next_steps=accepted.recommended_next_steps,
             flags=accepted.flags,
             confidence=accepted.confidence,
-            requires_human_review=False,
+            requires_human_review=bool(net_reasons),   # model and rule disagreed: a human looks
         )
         record, trust_reasons = apply_provider_trust(record, accepted_via_fallback)
-        g = apply_guardrails(record)       # Critical override runs last, inside here
+        g = apply_guardrails(record)
 
-        audit.guardrail_reasons = trust_reasons + g.reasons
+        audit.guardrail_reasons = net_reasons + trust_reasons + g.reasons
         audit.guardrail_matches = g.matches
         audit.guardrail_intervened = bool(audit.guardrail_reasons)
         return g.record

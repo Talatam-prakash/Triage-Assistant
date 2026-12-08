@@ -27,9 +27,8 @@ python -m pip install -r requirements.txt
 
 On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
-The runtime dependencies are PyYAML (configuration loading) and Pydantic
-(declared project requirement); pytest is used for the test suite. Run tests
-with:
+`requirements.txt` lists PyYAML, Pydantic, and pytest; configuration loading
+uses PyYAML and pytest runs the test suite. Run tests with:
 
 ```bash
 python -m pytest
@@ -69,6 +68,7 @@ python -m pytest
 | `app/triage/assistant.py` | Loads a prompt, makes model calls, retries invalid output with a corrective prompt, applies fallback trust policy and guardrails, and records the result. |
 | `app/triage/schemas.py` | Defines tiers, flags, result dataclasses, JSON output validation, and a human-review-required fail-safe result. |
 | `app/triage/guardrails.py` | Detects disallowed language in next steps and enforces review for disallowed language and Critical urgency. |
+| `app/triage/safety_net.py` | Applies the v2 code-side tier floor when configured note phrases match. |
 | `app/evaluation/evaluator.py` | Loads and validates labeled evaluation cases, runs each prompt version for each seed, records case results, computes metrics, and compares versions. |
 | `app/evaluation/metrics.py` | Calculates agreement, under/over-triage, critical-case, cost, reliability, confusion-matrix, mismatch, and regression-gate metrics. |
 | `app/utils/audit.py` | Writes and reads one JSONL audit record per triage call. |
@@ -86,6 +86,19 @@ python -m pytest
 | `.python-version` | Preferred local Python version. |
 | `.gitignore` | Ignores Python caches, build artifacts, and virtual environments. |
 | `design_decisions.md` | Design rationale and assumptions behind the prototype. |
+
+## Provider configuration
+
+The default values in `app/config/providers.yaml` are:
+
+| Provider | `failure_rate` | `malformed_rate` | Input cost per 1M tokens | Output cost per 1M tokens |
+|---|---:|---:|---:|---:|
+| `orca-primary` | 0.15 | 0.05 | $3.00 | $15.00 |
+| `orca-fallback` | 0.02 | 0.25 | $0.50 | $1.50 |
+
+The client defaults to 3 primary attempts, 1 fallback attempt, a 0.1-second
+base backoff, and a 2.0 backoff multiplier. The fallback fake provider uses
+`seed + 1`; the primary uses the configured or command-line seed.
 
 ## Run triage
 
@@ -171,12 +184,12 @@ version in `--versions` is the baseline for regression gates.
 Examples:
 
 ```bash
-# Compare prompt v2 against v1 over several deterministic seeds
-python run_eval.py --versions v1,v2 --seeds 42,43,44,45,46
+# Single-seed evaluation (42 is also the default)
+python run_eval.py --seeds 42
 
-# Exercise fallback more often and save to a separate report file
+# Pool multiple seeds and exercise fallback with one primary attempt
 python run_eval.py \
-  --seeds 42,43 \
+  --seeds 42,43,44,45,46 \
   --max-primary-attempts 1 \
   --report reports/fallback_eval.json
 
@@ -189,19 +202,52 @@ The evaluation input is a JSON list. Every item must include a case ID
 of `Low`, `Medium`, `High`, or `Critical`.
 
 The command prints metrics and the regression gate to the terminal, then writes
-the detailed JSON report. Metrics include tier agreement, under/over-triage,
-critical false negatives and review coverage, weighted cost, estimated provider
-cost/tokens, reliability counts, confusion matrices, and disagreements. The
-regression gate returns `NO-GO` if Critical false negatives rise or accuracy
-drops by more than five percentage points.
+the detailed JSON report. It computes tier accuracy; under- and over-triage
+rates (any prediction below or above the gold tier); Critical false-negative
+rate and review coverage; weighted cost per case; provider cost per case and
+tokens; fallback use and savings; reliability counts; confusion matrices; and
+disagreements. Weighted cost is an assumption: 1 per tier step over-triaged,
+3 per tier step under-triaged, plus 10 for a missed Critical. The regression
+gate is a hard NO-GO for any increase in Critical false negatives, or an
+accuracy drop greater than five percentage points; otherwise it returns GO.
+
+## Retry and fail-safe behavior
+
+There are two separate retry loops. `app/providers/llm_client.py` retries
+transient `LLMError`s with backoff, then tries the fallback provider. The
+client returns an `ok=False` result if both providers are exhausted rather
+than raising for that failure path. `app/triage/assistant.py` separately
+retries invalid content using a corrective prompt: at most 2 corrective
+retries (3 content-generation attempts total). Each attempt goes through the
+client and can independently include transient-error retries and fallback. If
+providers are exhausted or the content is still invalid, triage returns a
+High-tier record with `needs_review` and
+`triage_failed`, confidence 0.0, and human review required. It never returns
+Low as a fail-safe.
+
+## Guardrails
+
+The code always forces human review for a Critical-tier record. If
+disallowed-language terms are found in recommended next steps, those steps
+pass through unchanged; `needs_review` and `guardrail_flagged` are added and
+human review is forced. A result ultimately served by the fallback always
+requires human review and carries `served_by_fallback`. For prompt version v2,
+the code-side safety net can raise a tier to its rule's minimum tier; it never
+lowers a tier.
 
 ## Where outputs are written
 
 - **Triage result:** printed to the terminal.
 - **Triage audit trail:** `logs/audit.jsonl` by default, or the path passed to
-  `--audit-path`. It appends one JSON object per case, including validated
-  output, raw attempts, retries, guardrail results, provider, tokens, and
-  estimated cost.
+  `--audit-path`. It appends one JSON object per case. Fields include the case
+  and prompt version (`case_id`, `prompt_version`), every raw attempt
+  (`raw_outputs`), final validated output (`validated_output`), outcome and
+  failure reason (`outcome`, `fail_reason`), retry status (`retry_happened`),
+  guardrail status/reasons/matches (`guardrail_intervened`,
+  `guardrail_reasons`, `guardrail_matches`), provider/fallback details
+  (`served_by`, `fallback_used`), call/error counts (`provider_calls`,
+  `transient_errors`), token counts (`input_tokens`, `output_tokens`),
+  `cost_usd`, and `timestamp`.
 - **Evaluation report:** `reports/eval_report.json` by default, or the path
   passed to `--report`. It contains run settings, metrics and per-case
   predictions/results for each version, and regression gate outcomes.
@@ -209,11 +255,20 @@ drops by more than five percentage points.
   one file for each version/seed pair. Each evaluation run replaces the
   matching audit file with fresh records.
 
-The checked-in `reports/eval_report.json` is a prior example, not a guarantee of
-the next run's values. With the current sample report, both versions show 50%
-agreement, 0% critical false-negative rate, and the `v1->v2` gate is `GO`.
-Rerunning evaluation rewrites that report by default. Each completed evaluation
-also replaces matching `logs/eval/audit_*.jsonl` files.
+The checked-in `reports/eval_report.json` is a prior pooled run, not a guarantee
+of the next run's values: 10 cases over seeds 42–141 (1,000 results per
+version), with `max_primary_attempts` set to 1. In that report, v1 accuracy is
+50% and v2 is 70%; both have 0/200 Critical false negatives, and the
+`v1->v2` gate is `GO`. Under-/over-triage is 20%/30% for v1 and 0%/30% for
+v2; weighted cost per case is 1.202 and 0.302, respectively. Average cost per
+case is $0.000423908 for v1 and $0.0005985205 for v2. Each version has 2
+fail-safes and 82 cases with corrective retries; fallback was involved in 151
+cases and served the final result in 117 cases (11.7%). The recorded fallback
+savings are $0.057571 for v1 and $0.0815135 for v2. The two fail-safes per
+version were provider-exhaustion failures in this run; the report settings
+show `max_primary_attempts: 1`. Rerunning evaluation rewrites that report by
+default. Each completed evaluation also replaces matching
+`logs/eval/audit_*.jsonl` files.
 
 ## Triage flow
 
@@ -239,3 +294,27 @@ Provider errors are retried by the client; invalid model-shaped content is
 corrected by the triage assistant. If no valid response can be produced, the
 fail-safe result is `High` and requires human review—it is not treated as a
 low-risk result. A Critical result also always requires human review.
+
+## Honest limitations
+
+The fake LLM does not use prompt text to choose its output; it chooses a tier
+from simple case-note keyword rules. Consequently, v1/v2 differences in this
+evaluation come from the v2 code-side safety net, not a prompt-following
+improvement. That safety net was selected after reading these evaluation notes,
+so its gain is in-sample. The 200 gold-Critical results per version are only
+two distinct Critical notes repeated across seeds. The disallowed-language
+guardrail did not fire in the evaluation; it is covered by unit tests. The
+checked-in pooled run's fail-safes came from provider exhaustion with
+`--max-primary-attempts 1`, not from invalid-content retries.
+
+## Assumptions
+
+- The flag vocabulary is defined in `app/triage/schemas.py`; model output is
+  validated against it, while code adds flags such as `triage_failed`,
+  `guardrail_flagged`, and `served_by_fallback`.
+- A fail-safe uses the High tier and requires human review because the schema
+  has no unknown tier.
+- The prompt template does not embed the case note; it is passed separately to
+  the provider.
+- Failed `LLMError` calls return no token usage and therefore incur no
+  token-based cost in the cost tracker.

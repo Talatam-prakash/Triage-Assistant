@@ -10,6 +10,7 @@ from app.utils.cost_tracker import CostTracker
 
 
 def load_eval_cases(path: str | Path) -> list[dict]:
+    #load the evaluation cases from a JSON file
     with open(path, "r", encoding="utf-8") as f:
         raw = json.load(f)
     if not isinstance(raw, list):
